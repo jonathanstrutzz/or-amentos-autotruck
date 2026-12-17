@@ -140,6 +140,32 @@ table{border-collapse:collapse;width:100%}
 #login .box button:hover{background:#D9590F}
 #login .err{color:#FF8A80;font-size:13px;min-height:18px;margin-top:10px}
 #login .bar{position:fixed;left:0;right:0;bottom:0;height:6px;background:#F46B1B;z-index:3}
+/* ===== efeitos da tela de login ===== */
+@keyframes lgUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes lgLine{from{width:0}to{width:84px}}
+@keyframes lgZoom{from{transform:scale(1.14)}to{transform:scale(1)}}
+@keyframes lgFade{from{opacity:0}to{opacity:1}}
+@keyframes lgBox{from{opacity:0;transform:translateX(40px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes lgShine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(220%)}}
+@keyframes lgBar{0%{background-position:-60% 0}100%{background-position:160% 0}}
+@keyframes lgShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+@keyframes lgGlow{0%,100%{box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 rgba(244,107,27,0)}50%{box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 38px rgba(244,107,27,.22)}}
+#login:before{animation:lgZoom 9s cubic-bezier(.2,.6,.2,1) both,lgFade 1.4s ease both;transform-origin:65% 55%}
+#login .hero>*{animation:lgUp .8s cubic-bezier(.2,.7,.2,1) both}
+#login .lg{animation-delay:.1s}
+#login .ln{animation:lgLine .9s .45s cubic-bezier(.2,.7,.2,1) both!important}
+#login .eb{animation-delay:.55s}#login h1{animation-delay:.7s}#login .sub{animation-delay:.85s}#login .chips{animation-delay:1s}#login .foot{animation-delay:1.15s}
+#login .chips span{transition:border-color .25s,color .25s,background .25s}
+#login .chips span:hover{border-color:#F46B1B;color:#F46B1B;background:rgba(244,107,27,.08)}
+#login .box{animation:lgBox .9s .5s cubic-bezier(.2,.7,.2,1) both,lgGlow 4s 1.6s ease-in-out infinite}
+#login .box.erro{animation:lgShake .5s both}
+#login .box button{position:relative;overflow:hidden;transition:background .2s,transform .15s}
+#login .box button:after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%);animation:lgShine 3.2s 2s ease-in-out infinite}
+#login .box button:active{transform:scale(.98)}
+#login .box input{transition:border-color .2s,box-shadow .2s,background .2s}
+#login .box input:focus{background:rgba(255,255,255,.09);box-shadow:0 0 0 3px rgba(244,107,27,.2)}
+#login .bar{background:linear-gradient(90deg,#F46B1B 0,#F46B1B 40%,#FFB07A 50%,#F46B1B 60%,#F46B1B 100%);background-size:250% 100%;animation:lgBar 4s linear infinite}
+@media(prefers-reduced-motion:reduce){#login *,#login:before,#login:after{animation:none!important;transition:none!important}}
 @media(max-width:900px){#login{display:block}#login .hero,#login .side{display:block;width:auto}#login .box{margin:0 auto}#login .lg{width:240px}#login .hero{padding:32px 24px 8px}#login .side{min-height:440px;padding:24px}#login:before,#login:after{width:100%;top:auto;height:520px}#login:after{background:linear-gradient(180deg,#0E0F13 0,rgba(14,15,19,.3) 35%,rgba(14,15,19,.55) 100%)}#login .hero{min-height:0}#login .chips,#login .foot{display:none}}
 .tabs{display:flex;gap:4px;background:#1B1D22;border:1px solid #2C2E35;border-radius:8px;padding:3px}
 header.app .tabs button{border:0;background:none;color:#C9CBD1;padding:7px 18px;border-radius:6px;font-family:Oswald,"Arial Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
@@ -628,7 +654,7 @@ async function apagar(id,n){if(!confirm("Excluir o orçamento "+n+", com todas a
  if(S.id===id){S.id=null;S.servs=[];S.pecas=[];S.fotos=[];novo();aba("hist")}lista();toast("Orçamento "+n+" apagado")}
 async function entrar(e){e.preventDefault();$("lerr").textContent="";$("lbtn").disabled=true;$("lbtn").textContent="Entrando…";
  const {error}=await sb.auth.signInWithPassword({email:$("lmail").value.trim(),password:$("lpass").value});
- $("lbtn").disabled=false;$("lbtn").textContent="Entrar";if(error){$("lerr").textContent=/invalid/i.test(error.message)?"E-mail ou senha incorretos.":error.message;return}}
+ $("lbtn").disabled=false;$("lbtn").textContent="Entrar";if(error){const bx=document.querySelector("#login .box");bx.classList.remove("erro");void bx.offsetWidth;bx.classList.add("erro");$("lerr").textContent=/invalid/i.test(error.message)?"E-mail ou senha incorretos.":error.message;return}}
 async function sair(){await sb.auth.signOut()}
 async function iniciar(user){
  if(!user){$("login").style.display="";$("uinfo").textContent="";return}
