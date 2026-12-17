@@ -225,10 +225,43 @@ body{background:#F1EFEC}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;margin:1px 3px 1px 0;border-radius:2px;background:#F6F1EC;color:#7A6E66;white-space:nowrap}
 .tag.on{background:#FFE7D6;color:#B4500F}.tag.ok{background:#E3F4E8;color:#1E7B3A}.tag.no{background:#FDECEA;color:#B3261E}
 #vUsers button{border-radius:3px}
+/* ===== celular ===== */
+#mbar{display:none}
+@media(max-width:760px){
+ html,body{overflow-x:hidden}
+ header.app{padding:8px 12px;gap:8px;position:sticky;top:0}
+ header.app>button{display:none!important}
+ header.app>button[onclick="sair()"]{display:inline-block!important;order:2;padding:6px 10px;font-size:13px}
+ .brand{flex:1;order:1}.brand img{height:34px}.brand .bt{display:none}
+ .uinfo{order:1;font-size:12px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ header.app .tabs{order:3;flex-basis:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+ header.app .tabs button{padding:8px 4px;font-size:13px;letter-spacing:.04em;text-align:center}
+ #mbar{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0E0F13;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:3px solid #F46B1B}
+ #mbar.off{display:none}
+ #mbar button{background:transparent;color:#fff;border:1px solid #4A4C53;border-radius:3px;padding:10px 4px;font-size:13px;font-weight:600}
+ #mbar button.pri{background:#F46B1B;border-color:#F46B1B;font-family:Oswald,"Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+ body{padding-bottom:76px}
+ .wrap{padding:12px;gap:14px}
+ .card{padding:14px 14px 16px}
+ .form .card h2{font-size:15px}
+ .g,.g3{grid-template-columns:1fr 1fr}
+ .g3>div:first-child{grid-column:1/-1}
+ .form input,.form select,.form textarea{font-size:16px;min-width:0}
+ .form input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;width:100%;display:block;text-align:left}
+ .form .it .r{grid-template-columns:1fr 1fr 28px;row-gap:8px}
+ .form .it .r>div:first-child{grid-column:1/-1}
+ .form .tot{grid-column:1/-1;text-align:center}
+ .form .ph{grid-template-columns:repeat(3,1fr)}
+ .zb{flex-wrap:wrap}
+ .prevscale{height:auto;padding:8px}
+ #vHist,#vUsers{padding:12px}
+ .hf input#busca{min-width:0;flex-basis:100%}
+ .ht{font-size:13px}.ht th,.ht td{padding:8px 6px}
+}
 @page{size:A4;margin:0}
 @media print{
   body{background:#fff}
-  header.app,.form,#login,.zb,#vHist,#vUsers{display:none!important}
+  header.app,.form,#login,.zb,#vHist,#vUsers,#mbar{display:none!important}
   .wrap{display:block;padding:0}.prevbox{position:static}
   .prevscale{background:none;padding:0;max-height:none;height:auto;overflow:visible}
   #docv{zoom:1!important}
@@ -248,6 +281,7 @@ body{background:#F1EFEC}
   <button onclick="salvar()" class="pc">Salvar</button>
   <button class="pri" onclick="gerarPDF()">Gerar PDF</button>
 </header>
+<div id="mbar"><button class="pc" onclick="novo()">+ Novo</button><button class="pc" onclick="salvar()">Salvar</button><button onclick="verPdf()">Ver PDF</button><button class="pri" onclick="gerarPDF()">Gerar PDF</button></div>
 
 <div id="login">
  <div class="hero">
@@ -511,7 +545,8 @@ async function salvar(silencioso){
  }catch(x){alert("Não foi possível salvar: "+(x.message||x));return false}
  finally{document.body.classList.remove("busy")}}
 let PERM={criar:false,historico:false,excluir:false,usuarios:false};
-function aba(a){if(a==="hist"&&!PERM.historico)a="orc";if(a==="users"&&!PERM.usuarios)a="orc";
+function verPdf(){const b=document.querySelector(".prevbox");if(b)b.scrollIntoView({behavior:"smooth",block:"start"})}
+function aba(a){if(a==="hist"&&!PERM.historico)a="orc";$("mbar").classList.toggle("off",a!=="orc");document.querySelectorAll("#mbar .pc").forEach(b=>b.style.display=PERM.criar?"":"none");if(a==="users"&&!PERM.usuarios)a="orc";
  $("vHist").style.display=a==="hist"?"":"none";$("vUsers").style.display=a==="users"?"":"none";document.querySelector(".wrap").style.display=a==="orc"?"":"none";
  $("tabO").classList.toggle("on",a==="orc");$("tabH").classList.toggle("on",a==="hist");$("tabU").classList.toggle("on",a==="users");
  document.querySelectorAll("header.app>button").forEach(b=>{const t=b.textContent;b.style.display=(a!=="orc"&&t!=="Sair")||(b.classList.contains("pc")&&!PERM.criar)?"none":""});
