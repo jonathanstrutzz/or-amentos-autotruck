@@ -261,6 +261,8 @@ body{background:#F1EFEC}
  .hf input#busca{min-width:0;flex-basis:100%}
  .ht{font-size:13px}.ht th,.ht td{padding:8px 6px}
 }
+.in.cont{padding-top:2mm}.in.cont>.st:first-child{margin-top:0}
+.form input.erro{border-color:#C0392B!important;background:#FDECEA!important}
 @page{size:A4;margin:0}
 @media print{
   body{background:#fff}
@@ -470,29 +472,34 @@ function coletar(){const o={id:S.id,servs:S.servs,pecas:S.pecas,fotos:S.fotos};F
 function aplicar(o){FIELDS.forEach(f=>$(f).value=o[f]??"");CHKS.forEach(c=>$(c).checked=!!o[c]);S.id=o.id||null;S.servs=o.servs||[];S.pecas=o.pecas||[];S.fotos=(o.fotos||[]).filter(f=>f.path);rItens();rFotos();upd()}
 const dt=d=>{if(!d)return"00/00/0000";const[a,m,x]=d.split("-");return`${x}/${m}/${a}`};
 function lista3(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" ou "+a[a.length-1]}
+const cent=v=>Math.round((+String(v).replace(",","."))*100)||0;
+const linha=i=>Math.round((+i.q||0)*cent(i.v));
+function calc(o){const ss=o.servs.reduce((s,i)=>s+linha(i),0),sp=o.pecas.reduce((s,i)=>s+linha(i),0),bruto=ss+sp,dIn=Math.max(0,cent(o.desc)),de=Math.min(dIn,bruto),tot=bruto-de;
+ const ep=Math.min(100,Math.max(1,+o.pg_ent_p||50)),ent=Math.round(tot*ep/100);
+ return {ss:ss/100,sp:sp/100,de:de/100,tot:tot/100,ep,ent:ent/100,sal:(tot-ent)/100,descAj:dIn>bruto&&dIn>0}}
 
 function rod(p,t){return`<div class="rod"><b>AUTO TRUCK ESTÉTICA PARA CAMINHÕES</b> &nbsp;•&nbsp; CNPJ 21.956.358/0001-62 &nbsp;•&nbsp; (62) 99215-8095<br>R. Mauricio Santos Veloso, SN – Jd. Flor de Liz, Qd. 02 Lt. 37 – CEP 75103-170 – Anápolis/GO &nbsp;•&nbsp; Página ${p} de ${t}</div>`}
 function upd(){
  const o=coletar();
- const ss=o.servs.reduce((s,i)=>s+(+i.q||0)*(+i.v||0),0),sp=o.pecas.reduce((s,i)=>s+(+i.q||0)*(+i.v||0),0),de=+o.desc||0,tot=Math.max(0,ss+sp-de);
- const ep=Math.min(100,Math.max(0,+o.pg_ent_p||50)),ent=tot*ep/100;
+ const K=calc(o),ss=K.ss,sp=K.sp,de=K.de,tot=K.tot,ep=K.ep,ent=K.ent,sal=K.sal;
  $("totf").textContent="Total geral: "+brl(tot);
+ $("desc").classList.toggle("erro",K.descAj);$("desc").title=K.descAj?"O desconto era maior que o valor do orçamento e foi limitado ao total.":"";
  const row=(l1,v1,l2,v2)=>`<tr><td class="l">${l1}</td><td class="v">${esc(v1)}</td><td class="l">${l2}</td><td class="v">${esc(v2)}</td></tr>`;
- const sv=o.servs.length?o.servs.map((s,k)=>`<tr><td class="c">${n2(k)}</td><td><span class="ty">${esc(s.t)} —</span> ${esc(s.d)}</td><td class="c">${s.q}</td><td class="n">${brl(s.v)}</td><td class="n">${brl(s.q*s.v)}</td></tr>`).join(""):`<tr><td class="c">01</td><td></td><td class="c"></td><td class="n"></td><td class="n"></td></tr>`;
- const pc=o.pecas.map((s,k)=>`<tr><td class="c">${n2(k)}</td><td>${esc(s.d)}</td><td class="c">${s.q}</td><td class="n">${brl(s.v)}</td><td class="n">${brl(s.q*s.v)}</td></tr>`).join("");
+ const sv=o.servs.length?o.servs.map((s,k)=>`<tr><td class="c">${n2(k)}</td><td><span class="ty">${esc(s.t)} —</span> ${esc(s.d)}</td><td class="c">${s.q}</td><td class="n">${brl(s.v)}</td><td class="n">${brl(linha(s)/100)}</td></tr>`).join(""):`<tr><td class="c">01</td><td></td><td class="c"></td><td class="n"></td><td class="n"></td></tr>`;
+ const pc=o.pecas.map((s,k)=>`<tr><td class="c">${n2(k)}</td><td>${esc(s.d)}</td><td class="c">${s.q}</td><td class="n">${brl(s.v)}</td><td class="n">${brl(linha(s)/100)}</td></tr>`).join("");
  const fp=[];if(o.pg_din)fp.push("dinheiro");if(o.pg_pix)fp.push("Pix");
- if(o.pg_cre&&o.pg_deb)fp.push(`cartão de crédito${(+o.pg_cre_n>1)?` (até ${o.pg_cre_n}x)`:""} ou débito`);else{if(o.pg_cre)fp.push(`cartão de crédito${(+o.pg_cre_n>1)?` (até ${o.pg_cre_n}x)`:""}`);if(o.pg_deb)fp.push("cartão de débito")}
- if(o.pg_bol)fp.push("boleto");if(o.pg_fat)fp.push(`faturado para ${o.pg_fat_n||30} dias`);
+ if(o.pg_cre)fp.push(`cartão de crédito${(+o.pg_cre_n>1)?` em até ${+o.pg_cre_n}x`:""}`);if(o.pg_deb)fp.push("cartão de débito");
+ if(o.pg_bol)fp.push("boleto");if(o.pg_fat)fp.push(`faturado para ${+o.pg_fat_n||30} ${(+o.pg_fat_n||30)===1?"dia":"dias"}`);
  const cond=[];
  if(fp.length)cond.push(["Pagamento",lista3(fp)]);
  if(o.pg_ent)cond.push(["Entrada",`${ep}% na aprovação do orçamento; saldo na entrega do serviço`]);
- cond.push(["Prazo de execução",`${o.prazo===""?"0":o.prazo} dia(s) útil(eis) após ${o.prazo_b}`]);
+ if(String(o.prazo).trim()!==""){const pz=+o.prazo;cond.push(["Prazo de execução",pz===0?`imediato, após ${o.prazo_b}`:`${pz} ${pz===1?"dia útil":"dias úteis"} após ${o.prazo_b}`])}
  if(o.pecas_t)cond.push(["Peças",o.pecas_t]);
  if(o.gar)cond.push(["Garantia",o.gar]);
- cond.push(["Validade da proposta",`${o.val||"0"} dias a partir da emissão`]);
+ {const v=+o.val||0;if(v>0)cond.push(["Validade da proposta",`${v} ${v===1?"dia":"dias"} a partir da emissão`])}
  let venc="00/00/0000";if(o.data&&o.val){const d=new Date(o.data+"T12:00");d.setDate(d.getDate()+(+o.val));venc=d.toLocaleDateString("pt-BR")}
  const nf=o.fotos.length,por=nf<=4?4:6,grupos=[];for(let k=0;k<nf;k+=por)grupos.push(o.fotos.slice(k,k+por).map((f,j)=>[f,k+j]));
- const T=1+grupos.length;
+ const T=1+grupos.length;$("docv").dataset.split="";
  const fpag=grupos.map((g,gi)=>{const m=g.length,cls=nf===1?"n1":nf===2?"n2":por===6?"n6":"";
    const figs=g.map(([f,k],j)=>`<figure class="${(m%2===1&&j===m-1&&nf>1)?"wide":""}"><img src="${f.src}"><figcaption><i>${String(k+1).padStart(2,"0")}</i><span>${esc(f.leg)||"Foto "+(k+1)}</span></figcaption></figure>`).join("");
    return `<div class="pg ft"><h4>REGISTRO FOTOGRÁFICO DO VEÍCULO${gi?" <span style='color:#8C8C8C;font-weight:400;letter-spacing:.05em'>(continuação)</span>":""}</h4><div class="fg ${cls}">${figs}</div>${rod(gi+2,T)}</div>`}).join("");
@@ -505,16 +512,38 @@ function upd(){
   <table class="tb"><thead><tr><th class="c" style="width:5%">Nº</th><th>TIPO E DESCRIÇÃO DO SERVIÇO</th><th class="c" style="width:7%">QTD</th><th class="c" style="width:12%">VALOR UNIT.</th><th class="c" style="width:13%">TOTAL</th></tr></thead><tbody>${sv}<tr class="sub"><td colspan="4">SUBTOTAL DE SERVIÇOS</td><td>${brl(ss)}</td></tr></tbody></table>
   ${o.pecas.length?`<div class="st">PEÇAS</div><table class="tb"><thead><tr><th class="c" style="width:5%">Nº</th><th>DESCRIÇÃO DA PEÇA</th><th class="c" style="width:7%">QTD</th><th class="c" style="width:12%">VALOR UNIT.</th><th class="c" style="width:13%">TOTAL</th></tr></thead><tbody>${pc}<tr class="sub"><td colspan="4">SUBTOTAL DE PEÇAS</td><td>${brl(sp)}</td></tr></tbody></table>`:""}
   <div class="cr"><div class="cc"><h4>CONDIÇÕES COMERCIAIS</h4>${cond.map(c=>`<p><b>${c[0]}:</b> ${esc(c[1])}</p>`).join("")}</div>
-   <div class="res"><h4>RESUMO DO ORÇAMENTO</h4><div><span>Serviços</span><span>${brl(ss)}</span></div><div><span>Peças</span><span>${brl(sp)}</span></div><div><span>Desconto</span><span>${de?"– ":""}${brl(de)}</span></div><div class="tg"><span>TOTAL GERAL</span><span>${brl(tot)}</span></div>${o.pg_ent?`<div><span>Entrada (${ep}%) na aprovação</span><span>${brl(ent)}</span></div><div><span>Saldo na entrega</span><span>${brl(tot-ent)}</span></div>`:""}</div></div>
+   <div class="res"><h4>RESUMO DO ORÇAMENTO</h4><div><span>Serviços</span><span>${brl(ss)}</span></div><div><span>Peças</span><span>${brl(sp)}</span></div><div><span>Desconto</span><span>${de?"– ":""}${brl(de)}</span></div><div class="tg"><span>TOTAL GERAL</span><span>${brl(tot)}</span></div>${o.pg_ent?`<div><span>Entrada (${ep}%) na aprovação</span><span>${brl(ent)}</span></div><div><span>Saldo na entrega</span><span>${brl(sal)}</span></div>`:""}</div></div>
   ${o.obs?`<div class="obs"><h4>OBSERVAÇÕES</h4><div>${esc(o.obs)}</div></div>`:""}
   <div class="apr"><h4>APROVAÇÃO DO CLIENTE</h4><p>Declaro estar de acordo com os serviços, os valores e as condições descritos neste orçamento. &nbsp;Anápolis/GO, ____/____/________</p>
    <div class="ass"><div>Assinatura do cliente<small>Nome e CPF/CNPJ</small></div><div>AUTO TRUCK ESTÉTICA PARA CAMINHÕES<small>CNPJ 21.956.358/0001-62</small></div></div></div></div>
   ${rod(1,T)}</div>
   ${fpag}`;
- ajustarPrev();
+ ajustarPrev();renumerar();
  LS.set("at3_rascunho",limpo(o));
 }
-function encaixar(){const p=document.querySelector("#docv .pg"),i=p&&p.querySelector(".in");if(!i)return;const mm=96/25.4,lim=(297-7-22)*mm,pz=parseFloat($("docv").style.zoom)||1;let z=1;i.style.zoom=1;while(i.getBoundingClientRect().height/pz>lim&&z>0.78){z-=0.02;i.style.zoom=z}}
+const LIM_MM=297-7-24;
+function encaixar(){const dv=$("docv");if(dv.dataset.split)return;const p=dv.querySelector(".pg"),i=p&&p.querySelector(".in");if(!i)return;
+ const lim=LIM_MM*96/25.4,pz=parseFloat(dv.style.zoom)||1;let z=1;i.style.zoom=1;
+ while(i.getBoundingClientRect().height/pz>lim&&z>0.86){z=+(z-0.02).toFixed(2);i.style.zoom=z}
+ if(i.getBoundingClientRect().height/pz>lim){i.style.zoom=1;dv.dataset.split="1";paginar();renumerar()}}
+function paginar(){const dv=$("docv"),p1=dv.querySelector(".pg"),i1=p1.querySelector(".in"),lim=LIM_MM*96/25.4,pz=parseFloat(dv.style.zoom)||1;
+ const kids=[...i1.children];i1.innerHTML="";let box=i1,last=p1;
+ const h=()=>box.getBoundingClientRect().height/pz;
+ const nova=()=>{const n=document.createElement("div");n.className="pg";const b=document.createElement("div");b.className="in cont";n.appendChild(b);last.after(n);last=n;box=b};
+ for(const el of kids){
+  if(el.matches("table.tb")){const rows=[...el.tBodies[0].rows],title=(box.lastElementChild&&box.lastElementChild.matches(".st"))?box.lastElementChild:null,nome=title?title.textContent.trim():"";
+   const mk=()=>{const t=el.cloneNode(false);t.appendChild(el.tHead.cloneNode(true));t.appendChild(document.createElement("tbody"));return t};
+   let t=mk();box.appendChild(t);
+   for(const r of rows){t.tBodies[0].appendChild(r);if(h()<=lim)continue;t.tBodies[0].removeChild(r);
+    if(!t.tBodies[0].rows.length){box.removeChild(t);if(title&&title.parentNode===box)box.removeChild(title);nova();if(title)box.appendChild(title)}
+    else{let lev=null;if(r.classList.contains("sub")&&t.tBodies[0].rows.length>1){lev=t.tBodies[0].lastElementChild;t.tBodies[0].removeChild(lev)}
+     nova();if(nome){const c=document.createElement("div");c.className="st";c.textContent=nome+" (continuação)";box.appendChild(c)}
+     t=mk();box.appendChild(t);if(lev)t.tBodies[0].appendChild(lev);t.tBodies[0].appendChild(r);continue}
+    t=mk();box.appendChild(t);t.tBodies[0].appendChild(r)}
+  }else{box.appendChild(el);if(h()>lim&&box.children.length>1){box.removeChild(el);
+    const prev=box.lastElementChild;nova();if(prev&&prev.matches(".st")){box.appendChild(prev)}box.appendChild(el)}}
+ }}
+function renumerar(){const pgs=[...$("docv").querySelectorAll(".pg")],T=pgs.length;pgs.forEach((p,k)=>{p.querySelectorAll(".rod").forEach(r=>r.remove());p.insertAdjacentHTML("beforeend",rod(k+1,T))})}
 let MODO=LS.get("at3_modo","folha");
 function modo(m){MODO=m;LS.set("at3_modo",m);document.querySelectorAll(".zb button").forEach(b=>b.classList.toggle("pri",b.dataset.m===m));ajustarPrev()}
 function ajustarPrev(){const b=document.querySelector(".prevscale");if(!b)return;const mm=96/25.4,w=b.clientWidth-32,h=b.clientHeight-32,lado=window.innerWidth>1050;const z=(MODO==="folha"&&lado&&h>300)?Math.min(w/(210*mm),h/(297*mm+14)):Math.min(1,w/(210*mm));$("docv").style.zoom=z>0?z:1;encaixar()}
@@ -533,7 +562,7 @@ document.querySelector(".form").addEventListener("input",upd);
 document.querySelector(".form").addEventListener("change",upd);
 
 const limpo=o=>Object.assign({},o,{fotos:o.fotos.filter(f=>f.path).map(f=>({path:f.path,leg:f.leg}))});
-function totalDe(o){const t=a=>a.reduce((s,i)=>s+(+i.q||0)*(+i.v||0),0);return Math.max(0,t(o.servs)+t(o.pecas)-(+o.desc||0))}
+function totalDe(o){return calc(o).tot}
 function limpar(){
  const tem=S.servs.length||S.pecas.length||S.fotos.length||["cli","doc","tel","resp","modelo","placa","ano","impl","obs","desc","prazo","gar"].some(f=>($(f).value||"").trim());
  if(tem&&!confirm(S.id?"Limpar o formulário e começar um orçamento novo do zero?\n\nO orçamento "+$("num").value+" já salvo NÃO será apagado: ele continua no Histórico.":"Apagar todas as informações preenchidas e começar do zero?\n\nIsso não pode ser desfeito."))return;
